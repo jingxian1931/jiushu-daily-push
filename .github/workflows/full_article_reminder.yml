@@ -1,0 +1,40 @@
+name: 小说正文提醒 · 一三五 19:28（微信双通道）
+
+# GitHub Actions cron 用 UTC：11:28 UTC = 北京时间 19:28
+# 只在周一/三/五触发（1,3,5 对应周一=1）
+on:
+  schedule:
+    - cron: '28 11 * * 1,3,5'
+  workflow_dispatch:
+    inputs:
+      date:
+        description: '测试用日期 MM-DD（留空则取当天）'
+        required: false
+        type: string
+
+concurrency:
+  group: full-article-reminder
+  cancel-in-progress: false
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 拉取仓库
+        uses: actions/checkout@v4
+
+      - name: 配置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 安装依赖
+        run: pip install --quiet requests
+
+      - name: 执行小说正文提醒推送
+        env:
+          SERVERCHAN_KEY: ${{ secrets.SERVERCHAN_KEY }}
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+          TARGET_DATE: ${{ inputs.date }}
+        run: python scripts/push_full.py
