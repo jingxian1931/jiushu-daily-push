@@ -1,11 +1,11 @@
 name: 日签推送 · 微信双通道（Server酱 + PushPlus）
 
-# GitHub Actions 的 cron 使用 UTC：23:25 UTC = 北京时间次日 07:25
+# GitHub Actions 的 cron 使用 UTC：23:28 UTC = 北京时间次日 07:28
 # 公开仓库若 60 天无提交活动，GitHub 会自动暂停定时任务 —— 日签每天触发即算活动
 
 on:
   schedule:
-    - cron: '25 23 * * *'
+    - cron: '28 23 * * *'
   workflow_dispatch:
     inputs:
       date:
