@@ -141,8 +141,20 @@ def send_wecom(webhook, item):
     log("企业微信文字已送达")
 
 
+def resolve_mmdd():
+    """GitHub Actions 免费版 cron 常延迟；若跨过北京时间午夜才实际运行，
+    提醒归属仍是前一日的计划日，回退一天以免被误判为「无排期」静默丢弃。"""
+    explicit = os.environ.get("TARGET_DATE", "").strip()
+    if explicit:
+        return explicit
+    now = datetime.now(TZ)
+    if os.environ.get("GITHUB_EVENT_NAME", "").strip() == "schedule" and now.hour < 8:
+        now -= timedelta(days=1)
+    return now.strftime("%m-%d")
+
+
 def main():
-    mmdd = os.environ.get("TARGET_DATE", "").strip() or datetime.now(TZ).strftime("%m-%d")
+    mmdd = resolve_mmdd()
     content = load_content()
     item = pick_today(content, mmdd)
     if item is None:
