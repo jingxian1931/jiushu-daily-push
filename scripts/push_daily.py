@@ -17,6 +17,10 @@ from urllib.parse import quote
 
 import requests
 
+import idempotency
+
+KIND = "daily"
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 try:
     from zoneinfo import ZoneInfo
@@ -168,6 +172,9 @@ def main():
         log("未配置 SERVERCHAN_KEY / PUSHPLUS_TOKEN / WECOM_WEBHOOK，无法推送")
         sys.exit(1)
 
+    if idempotency.already_sent(KIND, mmdd):
+        log("{} {} 已推送过，跳过（防重复）".format(KIND, mmdd))
+        return
     log("命中 {} · {} · {} · {}".format(mmdd, item["weekday"], item["flow"], item["title"]))
     success = 0
     if sckey:
@@ -193,6 +200,7 @@ def main():
         log("全部通道失败，任务标记失败")
         sys.exit(1)
     log("推送完成，成功通道数: {}".format(success))
+    idempotency.mark_sent(KIND, mmdd, item["title"])
 
 
 if __name__ == "__main__":
