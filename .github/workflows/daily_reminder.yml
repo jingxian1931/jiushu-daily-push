@@ -12,6 +12,13 @@ on:
         description: '测试用日期 MM-DD（留空则取当天）'
         required: false
         type: string
+      force:
+        description: '填 1 强制重推（忽略当日已推送标记）'
+        required: false
+        type: string
+
+permissions:
+  contents: write
 
 concurrency:
   group: daily-sign-push
@@ -39,5 +46,7 @@ jobs:
           PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
           WECOM_WEBHOOK: ${{ secrets.WECOM_WEBHOOK }}
           TARGET_DATE: ${{ inputs.date }}
+          FORCE_SEND: ${{ inputs.force }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           IMAGE_URL_BASE: ${{ secrets.IMAGE_URL_BASE }}
         run: python scripts/push_daily.py
