@@ -11,6 +11,13 @@ on:
         description: '测试用日期 MM-DD（留空则取当天）'
         required: false
         type: string
+      force:
+        description: '填 1 强制重推（忽略当日已推送标记）'
+        required: false
+        type: string
+
+permissions:
+  contents: write
 
 concurrency:
   group: main-article-reminder
@@ -37,4 +44,6 @@ jobs:
           SERVERCHAN_KEY: ${{ secrets.SERVERCHAN_KEY }}
           PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
           TARGET_DATE: ${{ inputs.date }}
+          FORCE_SEND: ${{ inputs.force }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/push_main.py
